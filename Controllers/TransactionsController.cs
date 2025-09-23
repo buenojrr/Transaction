@@ -1,33 +1,51 @@
 using Microsoft.AspNetCore.Mvc;
+using TransactionApi.Models;
+using TransactionApi.Services;
 
-[ApiController] // Define que esta classe é um Controller de API
-[Route("[controller]")] // Define a rota. Para acessar, será http://.../transactions
-public class TransactionsController : ControllerBase
+namespace TransactionApi.Controllers
 {
-    private readonly TransactionService _service;
-
-    public TransactionsController()
+    [ApiController]
+    [Route("[controller]")]
+    public class TransactionsController : ControllerBase
     {
-        _service = new TransactionService(); // Simplificado
-    }
+        private readonly ITransactionService _service;
 
-    // Este método responde a uma requisição GET em /transactions
-    [HttpGet]
-    public ActionResult<IEnumerable<Transaction>> GetAll()
-    {
-        var transactions = _service.GetAllTransactions();
-        return Ok(transactions); // Retorna status 200 OK com a lista de transações
-    }
-
-    // Este método responde a uma requisição GET em /transactions/{id}
-    [HttpGet("{id}")]
-    public ActionResult<Transaction> GetById(Guid id)
-    {
-        var transaction = _service.GetTransactionById(id);
-        if (transaction == null)
+        public TransactionsController(ITransactionService service)
         {
-            return NotFound(); // Retorna 404 Not Found se não encontrar
+            _service = service;
         }
-        return Ok(transaction); // Retorna 200 OK com a transação encontrada
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Transaction>>> GetAllTransactions()
+        {
+            var transactions = await _service.GetAllTransactionsAsync();
+            return Ok(transactions);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<Transaction>> GetTransactionById(Guid id)
+        {
+            var transaction = await _service.GetTransactionByIdAsync(id);
+
+            if (transaction == null)
+            {
+                return NotFound();  
+            }
+
+            return Ok(transaction);  
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateTransaction([FromBody] Transaction transaction)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var createdTransaction = await _service.CreateTransactionAsync(transaction);
+
+            return CreatedAtAction(nameof(GetAllTransactions), new { id = createdTransaction.Id }, createdTransaction);
+        }
     }
 }

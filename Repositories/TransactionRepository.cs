@@ -1,23 +1,50 @@
+using Microsoft.EntityFrameworkCore;
+using TransactionApi.Data;
+using TransactionApi.Models;
 
-public class TransactionRepository
+namespace TransactionApi.Repositories
 {
-    private readonly string _filePath = "transactions.csv";
-
-    public IEnumerable<Transaction> GetAll()
+    public class TransactionRepository : ITransactionRepository
     {
-        // TODO: Implementar a leitura real do arquivo CSV.
-        return new List<Transaction>
+        private readonly ApplicationDbContext _context;
+
+        public TransactionRepository(ApplicationDbContext context)
         {
-            new Transaction { Id = Guid.NewGuid(), Date = DateTime.Now.AddDays(-1), Amount = 150.75m, Description = "Compra no Supermercado", Type = "D" },
-            new Transaction { Id = Guid.NewGuid(), Date = DateTime.Now, Amount = 1200.00m, Description = "Pagamento Salário", Type = "C" },
-            new Transaction { Id = Guid.NewGuid(), Date = DateTime.Now.AddHours(-2), Amount = 45.50m, Description = "Lanche", Type = "D" }
-        };
-    }
+            _context = context;
+        }
 
-    public Transaction GetById(Guid id)
-    {
-        // TODO: Implementar a busca por um ID específico no arquivo.
-        var allTransactions = GetAll();
-        return allTransactions.FirstOrDefault(t => t.Id == id);
+        public async Task AddAsync(Transaction transaction)
+        {
+            await _context.Transactions.AddAsync(transaction);
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            var transactionToDelete = await _context.Transactions.FindAsync(id);
+            if (transactionToDelete != null)
+            {
+                _context.Transactions.Remove(transactionToDelete);
+            }
+        }
+
+        public async Task<IEnumerable<Transaction>> GetAllAsync()
+        {
+            return await _context.Transactions.ToListAsync();
+        }
+
+        public async Task<Transaction> GetByIdAsync(Guid id)
+        {
+            return await _context.Transactions.FindAsync(id);
+        }
+
+        public void Update(Transaction transaction)
+        {
+            _context.Entry(transaction).State = EntityState.Modified;
+        }
+        
+        public async Task<bool> SaveChangesAsync()
+        {
+            return (await _context.SaveChangesAsync() > 0);
+        }
     }
 }

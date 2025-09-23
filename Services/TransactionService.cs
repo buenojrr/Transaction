@@ -1,22 +1,34 @@
+using TransactionApi.Models;
+using TransactionApi.Repositories;
 
-public class TransactionService
+namespace TransactionApi.Services  
 {
-    private readonly TransactionRepository _repository;
-
-    public TransactionService()
+    public class TransactionService : ITransactionService
     {
-        _repository = new TransactionRepository();
-    }
+        private readonly ITransactionRepository _repository;
 
-    public IEnumerable<Transaction> GetAllTransactions()
-    {
-        return _repository.GetAll();
-    }
+        public TransactionService(ITransactionRepository repository)
+        {
+            _repository = repository;
+        }
 
-    // Pede uma transação e talvez aplique uma regra de negócio no futuro.
-    public Transaction GetTransactionById(Guid id)
-    {
-        // Exemplo de regra de negócio futura: verificar se o usuário tem permissão para ver esta transação.
-        return _repository.GetById(id);
+        public async Task<Transaction> CreateTransactionAsync(Transaction data)
+        {
+
+            await _repository.AddAsync(data);
+            await _repository.SaveChangesAsync();  
+            return data;
+        }
+
+        public async Task<IEnumerable<Transaction>> GetAllTransactionsAsync()
+        {
+            return await _repository.GetAllAsync();
+        }
+
+        public async Task<Transaction> GetTransactionByIdAsync(Guid id)
+        {
+            return await _repository.GetByIdAsync(id);
+        
+        }
     }
 }
