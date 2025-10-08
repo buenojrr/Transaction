@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using TransactionApi.Models; // Certifique-se que o namespace do seu modelo está correto
+using TransactionApi.Models; 
 
 namespace TransactionApi.Data
 {
@@ -8,9 +8,9 @@ namespace TransactionApi.Data
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
         }
-
-        // Esta linha diz ao EF Core que você tem uma tabela "Transactions"
-        // que será baseada na sua classe "Transaction"
+        
         public DbSet<Transaction> Transactions { get; set; }
+        public DbSet<Categoria> Categorias { get; set; }
+        public DbSet<Produto> Produtos { get; set; }
     }
 }

@@ -32,7 +32,7 @@ namespace TransactionApi.Controllers
                 return NotFound();  
             }
 
-            return Ok(transaction);  
+            return transaction;  
         }
 
         [HttpPost]
