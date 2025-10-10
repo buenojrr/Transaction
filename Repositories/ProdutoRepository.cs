@@ -36,16 +36,24 @@ public async Task<IEnumerable<ProdutoReadDto>> GetAllAsync()
             // Acessando a propriedade de navegação para obter o dado escalar!
             NomeCategoria = p.Categoria.Nome 
         })
+        .AsNoTracking()
         .ToListAsync();
 }
 
     // READ (GET - Por ID)
-    public async Task<Produto> GetByIdAsync(int id)
+    public async Task<ProdutoReadDto> GetByIdAsync(int id)
     {
-        // Usa o .Include() para garantir que a propriedade de navegação 'Categoria' seja preenchida.
         return await _context.Produtos
             .Include(p => p.Categoria) 
-            .FirstOrDefaultAsync(p => p.ProdutoId == id);
+            .Select(p => new ProdutoReadDto
+             {
+                ProdutoId = p.ProdutoId,
+                Nome = p.Nome,
+                Preco = p.Preco,
+                CategoriaId = p.CategoriaId,
+                NomeCategoria = p.Categoria.Nome 
+        }).AsNoTracking()
+          .FirstAsync(p => p.ProdutoId == id);
     }
     
     // DELETE (DELETE)

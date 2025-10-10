@@ -77,10 +77,12 @@ public async Task<ActionResult<Produto>> PostProduto(ProdutoCreateDto dto)
         // Não precisamos definir a propriedade de navegação 'Categoria'
     };
 
-    var produtoCriado = await _repository.AddAsync(novoProduto);
+        var produtoCriado = await _repository.AddAsync(novoProduto);
+
+        var produtoCriadoComCategoria = await _repository.GetByIdAsync(novoProduto.ProdutoId);
 
     // Retorna 201 Created. O EF Core já terá populado o produtoCriado.ProdutoId
-    return CreatedAtAction(nameof(GetProduto), new { id = produtoCriado.ProdutoId }, produtoCriado);
+    return CreatedAtAction(nameof(GetProduto), new { id = produtoCriado.ProdutoId }, produtoCriadoComCategoria);
 }
     
     // ----------------------------------------------------------------------

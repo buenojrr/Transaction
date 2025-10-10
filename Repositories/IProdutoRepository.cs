@@ -4,7 +4,7 @@ public interface IProdutoRepository
 {
     // READ (GET) - Onde usaremos as propriedades de navegação
     Task<IEnumerable<ProdutoReadDto>> GetAllAsync();
-    Task<Produto> GetByIdAsync(int id);
+    Task<ProdutoReadDto> GetByIdAsync(int id);
     
     // CREATE (POST)
     Task<Produto> AddAsync(Produto produto);
